@@ -19,6 +19,7 @@ recipe file is a second positional arg rather than hardcoded — run once per va
 
 - Recipe builds successfully.
 - Built image reports the expected base image (`ghcr.io/cloche-project/cloche` per `CLAUDE.md`'s repo table).
+- The `enable-uxplay` just recipe binds the service to `graphical-session.target` (from `default.target` it grabbed the GPU before KWin and hung the login).
 
 ## ⚠️ Unverified — confirm before trusting in CI
 

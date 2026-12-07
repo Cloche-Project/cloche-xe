@@ -20,6 +20,11 @@ test_base_image() {
         || exec_in_image "rpm-ostree status" | grep -q "$EXPECTED_BASE_IMAGE"
 }
 
+# uxplay must start only inside the graphical session: from default.target it grabbed the GPU
+# before KWin and hung the login (found on cloche-standard, 2026-12-07; same uxplay.just here).
+JUST_DIRS="/usr/share/bluebuild/justfiles /usr/share/ublue-os/just"
+test_uxplay_session_bound() { exec_in_image "grep -rqs --include='*uxplay*' 'WantedBy=graphical-session.target' $JUST_DIRS"; }
+
 main() {
     build_image || { echo "Build failed, aborting tests."; exit 1; }
 
@@ -27,6 +32,7 @@ main() {
     echo "=== Smoke tests ($RECIPE) ==="
     run_check "recipe builds"        true
     run_check "expected base image"  test_base_image
+    run_check "uxplay bound to the graphical session" test_uxplay_session_bound
 
     print_summary
 }
